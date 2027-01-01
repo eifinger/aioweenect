@@ -17,31 +17,29 @@ $ pip install aioweenect
 ## Usage
 
 ```python
-from aioweenect import AioWeenect
-
 import asyncio
 
-USER = "<YOUR_USER>"
+from aioweenect import AioWeenect
+
+USER = "<YOUR_EMAIL>"
 PASSWORD = "<YOUR_PASSWORD>"
 
 
 async def main():
-    """Show example how to get location of your tracker."""
+    """Show the last position of each tracker."""
     async with AioWeenect(username=USER, password=PASSWORD) as aioweenect:
-        trackers_response = await aioweenect.get_trackers()
-        tracker_id = trackers_response["items"][0]["id"]
-        tracker_name = trackers_response["items"][0]["name"]
-
-        position_response = await aioweenect.get_position(tracker_id=tracker_id)
-        lat = position_response[0]["latitude"]
-        lon = position_response[0]["longitude"]
-        last_message = position_response[0]["last_message"]
-        print(
-            f"Location for {tracker_name}: lat: {lat}, lon: {lon}. Last message received: {last_message}"
-        )
+        for tracker in await aioweenect.get_trackers():
+            position = tracker["position"] or {}
+            print(
+                f"{tracker['name']}: lat {position.get('latitude')}, lon {position.get('longitude')}, "
+                f"reported at {position.get('tracker_date')}"
+            )
 
 
 if __name__ == "__main__":
-    loop = asyncio.get_event_loop()
-    loop.run_until_complete(main())
+    asyncio.run(main())
 ```
+
+The client uses the weenect API v5. It raises `WeenectAuthError` when the API rejects the
+credentials, `WeenectConnectionError` when the API cannot be reached or fails, and
+`WeenectError` for other rejected requests.
