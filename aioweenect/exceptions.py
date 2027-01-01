@@ -7,3 +7,7 @@ class WeenectError(Exception):
 
 class WeenectConnectionError(WeenectError):
     """aioweenect connection exception."""
+
+
+class WeenectAuthError(WeenectError):
+    """aioweenect authentication exception."""
